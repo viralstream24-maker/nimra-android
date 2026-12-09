@@ -94,6 +94,10 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Nimra wake word stopped", Toast.LENGTH_SHORT).show();
                 return true;
             });
+            popup.getMenu().add("Mobile Control Help / Status").setOnMenuItemClickListener(item -> {
+                showMobileControlHelp();
+                return true;
+            });
             popup.getMenu().add("Enable Mobile Control").setOnMenuItemClickListener(item -> {
                 openAccessibilitySettings();
                 return true;
@@ -360,6 +364,33 @@ public class MainActivity extends Activity {
             append("Nimra", "Ye control is screen par available nahi mila. App ki screen ya command check karein.");
         }
         return true;
+    }
+
+    private void showMobileControlHelp() {
+        boolean enabled = NimraAccessibilityService.isEnabled();
+        String message = enabled
+                ? "Nimra Mobile Control ON hai. Aap Back, Home, scroll, tap aur type commands use kar sakte hain."
+                : "Nimra Mobile Control abhi OFF hai. Android security ki wajah se Nimra khud Accessibility permission ON nahi kar sakti.\n\n"
+                  + "1. App Info kholein.\n"
+                  + "2. Upar 3 dots (⋮) dabayein.\n"
+                  + "3. Agar 'Allow restricted settings' aaye to allow karein.\n"
+                  + "4. Settings > Accessibility > Downloaded/Installed apps > Nimra mein ja kar ON karein.\n\n"
+                  + "Agar 'Allow restricted settings' ka option nahi aaye, apne phone ke Accessibility settings mein Nimra ka status check karein.";
+        new AlertDialog.Builder(this)
+                .setTitle(enabled ? "Mobile Control: ON" : "Mobile Control: OFF")
+                .setMessage(message)
+                .setPositiveButton("Open App Info", (dialog, which) -> {
+                    try {
+                        Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        intent.setData(android.net.Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        append("Nimra", "App Info open nahi ho saka.");
+                    }
+                })
+                .setNeutralButton("Accessibility Settings", (dialog, which) -> openAccessibilitySettings())
+                .setNegativeButton("Close", null)
+                .show();
     }
 
     private void openAccessibilitySettings() {
