@@ -69,6 +69,18 @@ public class MainActivity extends Activity {
         subtitle.setGravity(Gravity.CENTER);
         root.addView(subtitle, matchWrap());
 
+        Button menuButton = new Button(this);
+        menuButton.setText("☰ Menu");
+        menuButton.setOnClickListener(v -> {
+            android.widget.PopupMenu popup = new android.widget.PopupMenu(this, menuButton);
+            popup.getMenu().add("Update Nimra").setOnMenuItemClickListener(item -> {
+                NimraUpdater.checkAndUpdate(this);
+                return true;
+            });
+            popup.show();
+        });
+        root.addView(menuButton, matchWrap());
+
         chatScroll = new ScrollView(this);
         chatLog = new TextView(this);
         chatLog.setText("Nimra: Assalam-o-Alaikum! Main Nimra hoon. Aap mujh se Roman Urdu, Urdu ya English mein baat kar sakte hain.\n");
