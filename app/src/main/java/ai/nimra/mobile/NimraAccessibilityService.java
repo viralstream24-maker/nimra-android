@@ -44,6 +44,38 @@ public class NimraAccessibilityService extends AccessibilityService {
         return instance != null;
     }
 
+    // Read visible UI text only when the user explicitly asks Nimra to describe the current screen.
+    public static String readActiveScreenText() {
+        NimraAccessibilityService service = instance;
+        if (service == null) return "";
+        AccessibilityNodeInfo root = service.getRootInActiveWindow();
+        if (root == null) return "";
+        StringBuilder output = new StringBuilder();
+        service.collectVisibleText(root, output);
+        return output.toString().trim();
+    }
+
+    private void collectVisibleText(AccessibilityNodeInfo node, StringBuilder output) {
+        if (node == null || output.length() >= 6000) return;
+        CharSequence text = node.getText();
+        CharSequence description = node.getContentDescription();
+        if (text != null && text.length() > 0) {
+            appendScreenText(output, text.toString());
+        } else if (description != null && description.length() > 0) {
+            appendScreenText(output, description.toString());
+        }
+        for (int i = 0; i < node.getChildCount() && output.length() < 6000; i++) {
+            collectVisibleText(node.getChild(i), output);
+        }
+    }
+
+    private void appendScreenText(StringBuilder output, String value) {
+        String clean = value.replace('\\n', ' ').trim();
+        if (clean.isEmpty()) return;
+        if (output.length() > 0) output.append(" | ");
+        output.append(clean);
+    }
+
     // Commands are accepted only after the user manually enables Nimra in Android Accessibility settings.
     public static boolean runCommand(String command) {
         NimraAccessibilityService service = instance;
