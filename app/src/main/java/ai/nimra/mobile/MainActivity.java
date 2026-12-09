@@ -137,6 +137,22 @@ public class MainActivity extends Activity {
         String command = spoken.toLowerCase(Locale.ROOT);
         append("You", spoken);
 
+        if (command.contains("screen par kya hai") || command.contains("screen par kya likha hai")
+                || command.contains("read screen") || command.contains("what is on my screen")
+                || command.contains("screen samjhao")) {
+            if (!NimraAccessibilityService.isEnabled()) {
+                append("Nimra", "Screen ka text parhne ke liye pehle Mobile Control enable karein.");
+                return;
+            }
+            String visibleText = NimraAccessibilityService.readActiveScreenText();
+            if (visibleText.isEmpty()) {
+                append("Nimra", "Is screen se readable text nahi mil saka.");
+                return;
+            }
+            sendToNimra("User ne current screen ka matlab poocha hai. Neeche sirf screen par nazar aane wala text hai. Isay Roman Urdu mein samjhao aur koi action khud se perform na karo.\\nSCREEN TEXT: " + visibleText);
+            return;
+        }
+
         if (tryAccessibilityCommand(command)) return;
 
         if (command.contains("camera") || command.contains("کیمرا")) {
