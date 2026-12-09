@@ -494,26 +494,48 @@ public class MainActivity extends Activity {
             return;
         }
 
-        String[] labels = new String[apps.size()];
-        for (int i = 0; i < apps.size(); i++) {
-            labels[i] = apps.get(i).loadLabel(pm).toString();
+        LinearLayout appList = new LinearLayout(this);
+        appList.setOrientation(LinearLayout.VERTICAL);
+        appList.setPadding(18, 8, 18, 8);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        scroll.addView(appList);
+
+        for (ResolveInfo info : apps) {
+            String appName = info.loadLabel(pm).toString();
+            Button openButton = new Button(this);
+            openButton.setAllCaps(false);
+            openButton.setText(appName + "     •     OPEN");
+            openButton.setTextSize(15);
+            openButton.setGravity(Gravity.CENTER_VERTICAL);
+            openButton.setPadding(18, 8, 18, 8);
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(-1, -2);
+            rowParams.setMargins(0, 4, 0, 4);
+            appList.addView(openButton, rowParams);
+            openButton.setOnClickListener(v -> launchSelectedApp(info, appName));
         }
 
         new AlertDialog.Builder(this)
-                .setTitle("Open an installed app")
-                .setItems(labels, (dialog, which) -> {
-                    ResolveInfo selected = apps.get(which);
-                    Intent launch = new Intent(Intent.ACTION_MAIN);
-                    launch.addCategory(Intent.CATEGORY_LAUNCHER);
-                    launch.setClassName(selected.activityInfo.packageName, selected.activityInfo.name);
-                    try {
-                        startActivity(launch);
-                    } catch (ActivityNotFoundException | SecurityException e) {
-                        append("Nimra", labels[which] + " open nahi ho saki.");
-                    }
-                })
-                .setNegativeButton("Cancel", null)
+                .setTitle("Select an app to open")
+                .setView(scroll)
+                .setNegativeButton("Close", null)
                 .show();
+    }
+
+    private void launchSelectedApp(ResolveInfo selected, String appName) {
+        if (selected == null || selected.activityInfo == null) {
+            append("Nimra", "App ki details nahi mil sakin.");
+            return;
+        }
+        Intent launch = new Intent(Intent.ACTION_MAIN);
+        launch.addCategory(Intent.CATEGORY_LAUNCHER);
+        launch.setClassName(selected.activityInfo.packageName, selected.activityInfo.name);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(launch);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            append("Nimra", appName + " open nahi ho saki. Android ne launch block kar diya.");
+        }
     }
 
     private void openApp(String packageName, String appName) {
