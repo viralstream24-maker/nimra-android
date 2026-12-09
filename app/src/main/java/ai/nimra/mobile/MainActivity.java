@@ -3,6 +3,8 @@ package ai.nimra.mobile;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
@@ -27,6 +29,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
+import java.text.Normalizer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -132,16 +135,91 @@ public class MainActivity extends Activity {
     private void handleCommand(String spoken) {
         String command = spoken.toLowerCase(Locale.ROOT);
         append("You", spoken);
-        if (command.contains("youtube")) {
-            openApp("com.google.android.youtube", "YouTube");
-        } else if (command.contains("whatsapp") || command.contains("واٹس ایپ")) {
-            openApp("com.whatsapp", "WhatsApp");
-        } else if (command.contains("camera") || command.contains("کیمرا")) {
+
+        if (command.contains("camera") || command.contains("کیمرا")) {
             openCamera();
-        } else if (command.contains("settings") || command.contains("setting")) {
+            return;
+        }
+        if (command.contains("settings") || command.contains("setting")) {
             openSettings();
-        } else {
-            sendToNimra(spoken);
+            return;
+        }
+
+        if (tryOpenInstalledApp(command)) return;
+        sendToNimra(spoken);
+    }
+
+    private boolean tryOpenInstalledApp(String spokenCommand) {
+        String cleaned = Normalizer.normalize(spokenCommand, Normalizer.Form.NFKC)
+                .toLowerCase(Locale.ROOT)
+                .replace("nimra", " ")
+                .replace("please", " ")
+                .replace("open", " ")
+                .replace("kholo", " ")
+                .replace("khol do", " ")
+                .replace("chalao", " ")
+                .replace("start", " ")
+                .replace("launch", " ")
+                .replace("app", " ")
+                .replace(" kholo", " ")
+                .trim();
+        if (cleaned.isEmpty()) return false;
+
+        Intent launcherIntent = new Intent(Intent.ACTION_MAIN);
+        launcherIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+        PackageManager pm = getPackageManager();
+        java.util.List<ResolveInfo> launchables = pm.queryIntentActivities(
+                launcherIntent, PackageManager.MATCH_DEFAULT_ONLY);
+
+        ResolveInfo best = null;
+        int bestScore = 0;
+        for (ResolveInfo info : launchables) {
+            if (info.activityInfo == null ||
+                    getPackageName().equals(info.activityInfo.packageName)) continue;
+            String label = info.loadLabel(pm).toString().toLowerCase(Locale.ROOT).trim();
+            String normalizedLabel = Normalizer.normalize(label, Normalizer.Form.NFKC);
+            int score = 0;
+            if (cleaned.equals(normalizedLabel)) score = 100;
+            else if (normalizedLabel.contains(cleaned)) score = 80;
+            else if (cleaned.contains(normalizedLabel) && normalizedLabel.length() > 2) score = 60;
+            if (score > bestScore) {
+                bestScore = score;
+                best = info;
+            }
+        }
+
+        // Common voice-recognition aliases for popular app labels.
+        if (best == null) {
+            String alias = cleaned;
+            if (alias.contains("facebook") || alias.equals("fb")) alias = "facebook";
+            else if (alias.contains("instagram") || alias.equals("insta")) alias = "instagram";
+            else if (alias.contains("tiktok") || alias.contains("tik tok")) alias = "tiktok";
+            else if (alias.contains("chrome")) alias = "chrome";
+            else if (alias.contains("youtube")) alias = "youtube";
+            else if (alias.contains("whatsapp") || alias.contains("what's app")) alias = "whatsapp";
+            if (!alias.equals(cleaned)) {
+                for (ResolveInfo info : launchables) {
+                    if (info.activityInfo == null ||
+                            getPackageName().equals(info.activityInfo.packageName)) continue;
+                    String label = info.loadLabel(pm).toString().toLowerCase(Locale.ROOT);
+                    if (label.contains(alias)) {
+                        best = info;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if (best == null) return false;
+        Intent launch = new Intent(Intent.ACTION_MAIN);
+        launch.addCategory(Intent.CATEGORY_LAUNCHER);
+        launch.setClassName(best.activityInfo.packageName, best.activityInfo.name);
+        try {
+            startActivity(launch);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException e) {
+            append("Nimra", "Ye app open nahi ho saki. Android ne launch block kar diya.");
+            return true;
         }
     }
 
