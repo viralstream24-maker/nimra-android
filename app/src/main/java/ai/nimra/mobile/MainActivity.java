@@ -181,6 +181,12 @@ public class MainActivity extends Activity {
                 || lower.equals("neeche jao") || lower.equals("upar jao")
                 || lower.startsWith("tap ") || lower.startsWith("click ")
                 || lower.startsWith("click karo ") || lower.startsWith("dabao ")
+                || lower.startsWith("long press ") || lower.startsWith("press and hold ")
+                || lower.startsWith("der tak dabao ")
+                || lower.equals("clear text") || lower.equals("clear field")
+                || lower.equals("text saaf karo") || lower.equals("field saaf karo")
+                || lower.equals("likha hua mita do")
+                || lower.startsWith("replace text with ") || lower.startsWith("text replace karo ")
                 || lower.startsWith("type ") || lower.startsWith("likho ")
                 || lower.startsWith("ye likho ");
         if (!supported) return false;
