@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
 
         addButton(root, "Send message", v -> sendTypedMessage());
         addButton(root, "🎙 Speak to Nimra", v -> listen());
+        addButton(root, "Enable Nimra Mobile Control", v -> openAccessibilitySettings());
         addButton(root, "Open YouTube", v -> openApp("com.google.android.youtube", "YouTube"));
         addButton(root, "Open WhatsApp", v -> openApp("com.whatsapp", "WhatsApp"));
         addButton(root, "Open Camera", v -> openCamera());
@@ -136,6 +137,8 @@ public class MainActivity extends Activity {
         String command = spoken.toLowerCase(Locale.ROOT);
         append("You", spoken);
 
+        if (tryAccessibilityCommand(command)) return;
+
         if (command.contains("camera") || command.contains("کیمرا")) {
             openCamera();
             return;
@@ -147,6 +150,34 @@ public class MainActivity extends Activity {
 
         if (tryOpenInstalledApp(command)) return;
         sendToNimra(spoken);
+    }
+
+    private boolean tryAccessibilityCommand(String spokenCommand) {
+        String command = spokenCommand.trim();
+        if (command.startsWith("nimra ")) command = command.substring(6).trim();
+        String lower = command.toLowerCase(Locale.ROOT);
+        boolean supported = lower.equals("back") || lower.equals("go back")
+                || lower.equals("home") || lower.equals("go home")
+                || lower.equals("scroll down") || lower.equals("scroll up")
+                || lower.startsWith("tap ") || lower.startsWith("click ")
+                || lower.startsWith("type ");
+        if (!supported) return false;
+        if (NimraAccessibilityService.runCommand(command)) {
+            append("Nimra", "Command perform kar diya.");
+        } else if (!NimraAccessibilityService.isEnabled()) {
+            append("Nimra", "Pehle 'Enable Nimra Mobile Control' dabayein aur Android Accessibility settings mein Nimra enable karein.");
+        } else {
+            append("Nimra", "Ye control is screen par available nahi mila. App ki screen ya command check karein.");
+        }
+        return true;
+    }
+
+    private void openAccessibilitySettings() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        } catch (Exception e) {
+            append("Nimra", "Accessibility settings open nahi ho sakin.");
+        }
     }
 
     private boolean tryOpenInstalledApp(String spokenCommand) {
