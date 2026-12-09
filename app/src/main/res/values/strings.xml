@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nimra_accessibility_description">Nimra uses accessibility only to carry out voice commands you request, such as tapping visible controls, typing text, scrolling, and navigating. It does not bypass Android security or perform hidden actions.</string>
+</resources>
