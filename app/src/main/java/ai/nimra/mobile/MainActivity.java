@@ -1,6 +1,7 @@
 package ai.nimra.mobile;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -77,6 +78,10 @@ public class MainActivity extends Activity {
             android.widget.PopupMenu popup = new android.widget.PopupMenu(this, menuButton);
             popup.getMenu().add("Update Nimra").setOnMenuItemClickListener(item -> {
                 NimraUpdater.checkAndUpdate(this);
+                return true;
+            });
+            popup.getMenu().add("Open Installed Apps").setOnMenuItemClickListener(item -> {
+                showInstalledApps();
                 return true;
             });
             popup.getMenu().add("Enable Mobile Control").setOnMenuItemClickListener(item -> {
@@ -266,6 +271,13 @@ public class MainActivity extends Activity {
                 return;
             }
             sendToNimra("User ne current screen ka matlab poocha hai. Neeche sirf screen par nazar aane wala text hai. Isay Roman Urdu mein samjhao aur koi action khud se perform na karo.\\nSCREEN TEXT: " + visibleText);
+            return;
+        }
+
+        if (command.contains("show installed apps") || command.contains("show apps")
+                || command.contains("installed apps") || command.contains("apps dikhao")
+                || command.contains("mere apps dikhao") || command.contains("app list")) {
+            showInstalledApps();
             return;
         }
 
@@ -464,6 +476,44 @@ public class MainActivity extends Activity {
         if (index >= 0) chatLog.setText(current.substring(0, index) + "Nimra: " + reply + "\n");
         else append("Nimra", reply);
         chatScroll.post(() -> chatScroll.fullScroll(View.FOCUS_DOWN));
+    }
+
+    private void showInstalledApps() {
+        Intent launcherIntent = new Intent(Intent.ACTION_MAIN);
+        launcherIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+        PackageManager pm = getPackageManager();
+        java.util.List<ResolveInfo> apps = new ArrayList<>(pm.queryIntentActivities(
+                launcherIntent, PackageManager.MATCH_DEFAULT_ONLY));
+        apps.removeIf(info -> info.activityInfo == null
+                || getPackageName().equals(info.activityInfo.packageName));
+        apps.sort((a, b) -> a.loadLabel(pm).toString().compareToIgnoreCase(
+                b.loadLabel(pm).toString()));
+
+        if (apps.isEmpty()) {
+            append("Nimra", "Koi launchable installed app nahi mili.");
+            return;
+        }
+
+        String[] labels = new String[apps.size()];
+        for (int i = 0; i < apps.size(); i++) {
+            labels[i] = apps.get(i).loadLabel(pm).toString();
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Open an installed app")
+                .setItems(labels, (dialog, which) -> {
+                    ResolveInfo selected = apps.get(which);
+                    Intent launch = new Intent(Intent.ACTION_MAIN);
+                    launch.addCategory(Intent.CATEGORY_LAUNCHER);
+                    launch.setClassName(selected.activityInfo.packageName, selected.activityInfo.name);
+                    try {
+                        startActivity(launch);
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        append("Nimra", labels[which] + " open nahi ho saki.");
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void openApp(String packageName, String appName) {
