@@ -157,10 +157,16 @@ public class MainActivity extends Activity {
         if (command.startsWith("nimra ")) command = command.substring(6).trim();
         String lower = command.toLowerCase(Locale.ROOT);
         boolean supported = lower.equals("back") || lower.equals("go back")
+                || lower.equals("peeche jao") || lower.equals("wapis jao")
                 || lower.equals("home") || lower.equals("go home")
+                || lower.equals("home par jao") || lower.equals("ghar jao")
                 || lower.equals("scroll down") || lower.equals("scroll up")
+                || lower.equals("neeche scroll karo") || lower.equals("upar scroll karo")
+                || lower.equals("neeche jao") || lower.equals("upar jao")
                 || lower.startsWith("tap ") || lower.startsWith("click ")
-                || lower.startsWith("type ");
+                || lower.startsWith("click karo ") || lower.startsWith("dabao ")
+                || lower.startsWith("type ") || lower.startsWith("likho ")
+                || lower.startsWith("ye likho ");
         if (!supported) return false;
         if (NimraAccessibilityService.runCommand(command)) {
             append("Nimra", "Command perform kar diya.");
