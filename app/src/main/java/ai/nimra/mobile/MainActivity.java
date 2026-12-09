@@ -52,63 +52,167 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(22, 28, 22, 18);
-        root.setBackgroundColor(0xFF10152B);
+        root.setPadding(20, 22, 20, 14);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF080D20, 0xFF111936, 0xFF170F32});
+        root.setBackground(bg);
 
-        TextView title = new TextView(this);
-        title.setText("NIMRA");
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(30);
-        title.setGravity(Gravity.CENTER);
-        root.addView(title, matchWrap());
-
-        TextView subtitle = new TextView(this);
-        subtitle.setText("Your personal AI assistant");
-        subtitle.setTextColor(0xFFB8BCEB);
-        subtitle.setTextSize(14);
-        subtitle.setGravity(Gravity.CENTER);
-        root.addView(subtitle, matchWrap());
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        TextView brand = new TextView(this);
+        brand.setText("N I M R A");
+        brand.setTextColor(0xFFFFFFFF);
+        brand.setTextSize(23);
+        brand.setTypeface(null, android.graphics.Typeface.BOLD);
+        header.addView(brand, new LinearLayout.LayoutParams(0, -2, 1f));
 
         Button menuButton = new Button(this);
-        menuButton.setText("☰ Menu");
+        menuButton.setText("☰");
+        menuButton.setTextColor(0xFFE8E9FF);
+        menuButton.setTextSize(20);
+        menuButton.setBackground(tint(0xFF252B50, 18));
         menuButton.setOnClickListener(v -> {
             android.widget.PopupMenu popup = new android.widget.PopupMenu(this, menuButton);
             popup.getMenu().add("Update Nimra").setOnMenuItemClickListener(item -> {
                 NimraUpdater.checkAndUpdate(this);
                 return true;
             });
+            popup.getMenu().add("Enable Mobile Control").setOnMenuItemClickListener(item -> {
+                openAccessibilitySettings();
+                return true;
+            });
             popup.show();
         });
-        root.addView(menuButton, matchWrap());
+        header.addView(menuButton, new LinearLayout.LayoutParams(54, 48));
+        root.addView(header, matchWrap());
+
+        TextView subtitle = new TextView(this);
+        subtitle.setText("PERSONAL AI ASSISTANT  •  ONLINE");
+        subtitle.setTextColor(0xFF8D9DDF);
+        subtitle.setTextSize(10);
+        subtitle.setLetterSpacing(0.12f);
+        subtitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams subParams = matchWrap();
+        subParams.topMargin = 4;
+        root.addView(subtitle, subParams);
+
+        LinearLayout orbArea = new LinearLayout(this);
+        orbArea.setGravity(Gravity.CENTER);
+        orbArea.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams orbAreaParams = new LinearLayout.LayoutParams(-1, 0, 0.9f);
+        orbAreaParams.topMargin = 8;
+        root.addView(orbArea, orbAreaParams);
+
+        TextView orb = new TextView(this);
+        orb.setText("N");
+        orb.setTextColor(0xFFFFFFFF);
+        orb.setTextSize(48);
+        orb.setTypeface(null, android.graphics.Typeface.BOLD);
+        orb.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable orbBg = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF25C7F7, 0xFF5367F5, 0xFF9B4DDF});
+        orbBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        orbBg.setStroke(4, 0xFF8B9BFF);
+        orb.setBackground(orbBg);
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            orb.setElevation(18);
+            orb.setTranslationZ(10);
+        }
+        orbArea.addView(orb, new LinearLayout.LayoutParams(154, 154));
+
+        TextView listeningHint = new TextView(this);
+        listeningHint.setText("I'M LISTENING");
+        listeningHint.setTextColor(0xFFB6C4FF);
+        listeningHint.setTextSize(11);
+        listeningHint.setLetterSpacing(0.22f);
+        LinearLayout.LayoutParams hintParams = matchWrap();
+        hintParams.topMargin = 16;
+        orbArea.addView(listeningHint, hintParams);
+
+        TextView chatTitle = new TextView(this);
+        chatTitle.setText("  CONVERSATION");
+        chatTitle.setTextColor(0xFF9CAFEF);
+        chatTitle.setTextSize(11);
+        chatTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        root.addView(chatTitle, matchWrap());
 
         chatScroll = new ScrollView(this);
+        chatScroll.setFillViewport(true);
         chatLog = new TextView(this);
-        chatLog.setText("Nimra: Assalam-o-Alaikum! Main Nimra hoon. Aap mujh se Roman Urdu, Urdu ya English mein baat kar sakte hain.\n");
-        chatLog.setTextColor(0xFFFFFFFF);
-        chatLog.setTextSize(16);
-        chatLog.setPadding(8, 18, 8, 18);
+        chatLog.setText("Nimra: Assalam-o-Alaikum! Main Nimra hoon. Aap mujh se Roman Urdu, Urdu ya English mein baat kar sakte hain.\\n");
+        chatLog.setTextColor(0xFFE8ECFF);
+        chatLog.setTextSize(14);
+        chatLog.setLineSpacing(5, 1.0f);
+        chatLog.setPadding(14, 12, 14, 12);
+        android.graphics.drawable.GradientDrawable chatBg = tint(0xB51C2547, 18);
+        chatLog.setBackground(chatBg);
         chatScroll.addView(chatLog);
-        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(-1, 0, 1f);
-        scrollParams.topMargin = 14;
+        LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(-1, 0, 1.25f);
+        scrollParams.topMargin = 8;
+        scrollParams.bottomMargin = 10;
         root.addView(chatScroll, scrollParams);
 
+        LinearLayout inputRow = new LinearLayout(this);
+        inputRow.setGravity(Gravity.CENTER_VERTICAL);
+        inputRow.setOrientation(LinearLayout.HORIZONTAL);
         messageInput = new EditText(this);
         messageInput.setSingleLine(false);
         messageInput.setMinLines(1);
-        messageInput.setMaxLines(3);
-        messageInput.setHint("Nimra ko message likhein...");
+        messageInput.setMaxLines(2);
+        messageInput.setTextSize(14);
+        messageInput.setHint("Message Nimra...");
         messageInput.setTextColor(0xFFFFFFFF);
-        messageInput.setHintTextColor(0xFFB8BCEB);
-        root.addView(messageInput, matchWrap());
+        messageInput.setHintTextColor(0xFF8995C1);
+        messageInput.setPadding(14, 8, 14, 8);
+        messageInput.setBackground(tint(0xFF202A4C, 22));
+        inputRow.addView(messageInput, new LinearLayout.LayoutParams(0, 52, 1f));
 
-        addButton(root, "Send message", v -> sendTypedMessage());
-        addButton(root, "🎙 Speak to Nimra", v -> listen());
-        addButton(root, "Enable Nimra Mobile Control", v -> openAccessibilitySettings());
-        addButton(root, "Open YouTube", v -> openApp("com.google.android.youtube", "YouTube"));
-        addButton(root, "Open WhatsApp", v -> openApp("com.whatsapp", "WhatsApp"));
-        addButton(root, "Open Camera", v -> openCamera());
-        addButton(root, "Open Phone Settings", v -> openSettings());
+        Button send = new Button(this);
+        send.setText("➤");
+        send.setTextSize(19);
+        send.setTextColor(0xFFFFFFFF);
+        send.setBackground(tint(0xFF5268E8, 18));
+        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(58, 52);
+        sendParams.leftMargin = 8;
+        inputRow.addView(send, sendParams);
+        send.setOnClickListener(v -> sendTypedMessage());
+        root.addView(inputRow, matchWrap());
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams actionsParams = matchWrap();
+        actionsParams.topMargin = 8;
+        root.addView(actions, actionsParams);
+        addActionChip(actions, "🎙 Voice", v -> listen());
+        addActionChip(actions, "📱 Control", v -> openAccessibilitySettings());
+        addActionChip(actions, "▶ YouTube", v -> openApp("com.google.android.youtube", "YouTube"));
+        addActionChip(actions, "WhatsApp", v -> openApp("com.whatsapp", "WhatsApp"));
         setContentView(root);
+    }
+
+    private android.graphics.drawable.GradientDrawable tint(int color, int radius) {
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(radius);
+        return shape;
+    }
+
+    private void addActionChip(LinearLayout parent, String label, View.OnClickListener listener) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setAllCaps(false);
+        button.setTextSize(10);
+        button.setTextColor(0xFFDCE3FF);
+        button.setPadding(3, 0, 3, 0);
+        button.setBackground(tint(0xFF252E55, 16));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 44, 1f);
+        params.setMargins(2, 0, 2, 0);
+        parent.addView(button, params);
+        button.setOnClickListener(listener);
     }
 
     private LinearLayout.LayoutParams matchWrap() {
