@@ -404,16 +404,9 @@ public class MainActivity extends Activity {
     private boolean tryOpenInstalledApp(String spokenCommand) {
         String cleaned = Normalizer.normalize(spokenCommand, Normalizer.Form.NFKC)
                 .toLowerCase(Locale.ROOT)
-                .replace("nimra", " ")
-                .replace("please", " ")
-                .replace("open", " ")
-                .replace("kholo", " ")
-                .replace("khol do", " ")
-                .replace("chalao", " ")
-                .replace("start", " ")
-                .replace("launch", " ")
-                .replace("app", " ")
-                .replace(" kholo", " ")
+                .replaceAll("[^\\p{L}\\p{N} ]", " ")
+                .replaceAll("\\b(nimra|please|open|kholo|khol|do|chalao|start|launch|app)\\b", " ")
+                .replaceAll("\\s+", " ")
                 .trim();
         if (cleaned.isEmpty()) return false;
 
@@ -479,8 +472,8 @@ public class MainActivity extends Activity {
         String message = messageInput.getText().toString().trim();
         if (message.isEmpty()) return;
         messageInput.setText("");
-        append("You", message);
-        sendToNimra(message);
+        // Route typed commands through the same command handler as voice input.
+        handleCommand(message);
     }
 
     private void sendToNimra(String message) {
