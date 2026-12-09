@@ -117,6 +117,44 @@ public class MainActivity extends Activity {
         subParams.topMargin = 4;
         root.addView(subtitle, subParams);
 
+        // Futuristic system-status panel inspired by the NIMRA web dashboard.
+        LinearLayout statusPanel = new LinearLayout(this);
+        statusPanel.setOrientation(LinearLayout.HORIZONTAL);
+        statusPanel.setGravity(Gravity.CENTER_VERTICAL);
+        statusPanel.setPadding(14, 10, 14, 10);
+        statusPanel.setBackground(tint(0xCC14243B, 18));
+        LinearLayout.LayoutParams statusParams = matchWrap();
+        statusParams.topMargin = 14;
+        statusParams.bottomMargin = 4;
+        root.addView(statusPanel, statusParams);
+        TextView statusDot = new TextView(this);
+        statusDot.setText("●");
+        statusDot.setTextColor(0xFF38E6C4);
+        statusDot.setTextSize(17);
+        statusPanel.addView(statusDot, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout statusText = new LinearLayout(this);
+        statusText.setOrientation(LinearLayout.VERTICAL);
+        statusText.setPadding(10, 0, 0, 0);
+        statusPanel.addView(statusText, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView statusTitle = new TextView(this);
+        statusTitle.setText("NIMRA SYSTEM");
+        statusTitle.setTextColor(0xFFEAFBFF);
+        statusTitle.setTextSize(11);
+        statusTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        statusText.addView(statusTitle, matchWrap());
+        TextView statusSubtitle = new TextView(this);
+        statusSubtitle.setText("AI CORE  •  VOICE INTERFACE");
+        statusSubtitle.setTextColor(0xFF70B9D0);
+        statusSubtitle.setTextSize(9);
+        statusSubtitle.setLetterSpacing(0.08f);
+        statusText.addView(statusSubtitle, matchWrap());
+        TextView modeLabel = new TextView(this);
+        modeLabel.setText("READY");
+        modeLabel.setTextColor(0xFF38E6C4);
+        modeLabel.setTextSize(9);
+        modeLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        statusPanel.addView(modeLabel, new LinearLayout.LayoutParams(-2, -2));
+
         LinearLayout orbArea = new LinearLayout(this);
         orbArea.setGravity(Gravity.CENTER);
         orbArea.setOrientation(LinearLayout.VERTICAL);
@@ -141,10 +179,15 @@ public class MainActivity extends Activity {
             orb.setTranslationZ(10);
         }
         orbArea.addView(orb, new LinearLayout.LayoutParams(154, 154));
+        orb.setContentDescription("Tap to speak with Nimra");
+        orb.setOnClickListener(v -> listen());
+        orb.animate().scaleX(1.045f).scaleY(1.045f).setDuration(1150)
+                .withEndAction(() -> orb.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(1150).start()).start();
 
         TextView listeningHint = new TextView(this);
-        listeningHint.setText("I'M LISTENING");
-        listeningHint.setTextColor(0xFFB6C4FF);
+        listeningHint.setText("TAP THE ORB TO SPEAK");
+        listeningHint.setTextColor(0xFF55D9E8);
         listeningHint.setTextSize(11);
         listeningHint.setLetterSpacing(0.22f);
         LinearLayout.LayoutParams hintParams = matchWrap();
@@ -152,8 +195,8 @@ public class MainActivity extends Activity {
         orbArea.addView(listeningHint, hintParams);
 
         TextView chatTitle = new TextView(this);
-        chatTitle.setText("  CONVERSATION");
-        chatTitle.setTextColor(0xFF9CAFEF);
+        chatTitle.setText("  LIVE CONVERSATION");
+        chatTitle.setTextColor(0xFF55D9E8);
         chatTitle.setTextSize(11);
         chatTitle.setTypeface(null, android.graphics.Typeface.BOLD);
         root.addView(chatTitle, matchWrap());
@@ -182,7 +225,7 @@ public class MainActivity extends Activity {
         messageInput.setMinLines(1);
         messageInput.setMaxLines(2);
         messageInput.setTextSize(14);
-        messageInput.setHint("Message Nimra...");
+        messageInput.setHint("Ask Nimra anything...");
         messageInput.setTextColor(0xFFFFFFFF);
         messageInput.setHintTextColor(0xFF8995C1);
         messageInput.setPadding(14, 8, 14, 8);
@@ -206,10 +249,10 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams actionsParams = matchWrap();
         actionsParams.topMargin = 8;
         root.addView(actions, actionsParams);
-        addActionChip(actions, "🎙 Voice", v -> listen());
-        addActionChip(actions, "📱 Control", v -> openAccessibilitySettings());
-        addActionChip(actions, "▶ YouTube", v -> openApp("com.google.android.youtube", "YouTube"));
-        addActionChip(actions, "WhatsApp", v -> openApp("com.whatsapp", "WhatsApp"));
+        addActionChip(actions, "🎙 SPEAK", v -> listen());
+        addActionChip(actions, "📱 CONTROL", v -> showMobileControlHelp());
+        addActionChip(actions, "▶ YOUTUBE", v -> openApp("com.google.android.youtube", "YouTube"));
+        addActionChip(actions, "WHATSAPP", v -> openApp("com.whatsapp", "WhatsApp"));
         setContentView(root);
     }
 
