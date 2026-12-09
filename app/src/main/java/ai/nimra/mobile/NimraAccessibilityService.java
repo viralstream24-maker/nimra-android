@@ -70,7 +70,7 @@ public class NimraAccessibilityService extends AccessibilityService {
     }
 
     private void appendScreenText(StringBuilder output, String value) {
-        String clean = value.replace('\\n', ' ').trim();
+        String clean = value.replace('\n', ' ').trim();
         if (clean.isEmpty()) return;
         if (output.length() > 0) output.append(" | ");
         output.append(clean);
