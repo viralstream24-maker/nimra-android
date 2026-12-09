@@ -51,24 +51,34 @@ public class NimraAccessibilityService extends AccessibilityService {
     }
 
     private boolean execute(String command) {
-        String lower = command.toLowerCase(Locale.ROOT);
-        if (lower.equals("back") || lower.equals("go back")) {
+        String lower = command.toLowerCase(Locale.ROOT).trim();
+        if (lower.startsWith("nimra ")) lower = lower.substring(6).trim();
+
+        if (lower.equals("back") || lower.equals("go back")
+                || lower.equals("peeche jao") || lower.equals("wapis jao")) {
             return performGlobalAction(GLOBAL_ACTION_BACK);
         }
-        if (lower.equals("home") || lower.equals("go home")) {
+        if (lower.equals("home") || lower.equals("go home")
+                || lower.equals("home par jao") || lower.equals("ghar jao")) {
             return performGlobalAction(GLOBAL_ACTION_HOME);
         }
-        if (lower.equals("scroll down")) return scroll(false);
-        if (lower.equals("scroll up")) return scroll(true);
+        if (lower.equals("scroll down") || lower.equals("neeche scroll karo")
+                || lower.equals("neeche jao")) return scroll(false);
+        if (lower.equals("scroll up") || lower.equals("upar scroll karo")
+                || lower.equals("upar jao")) return scroll(true);
 
-        if (lower.startsWith("tap ") || lower.startsWith("click ")) {
-            String target = command.substring(command.indexOf(' ') + 1).trim();
-            return tapText(target);
-        }
-        if (lower.startsWith("type ")) {
-            String value = command.substring(5).trim();
-            return typeText(value);
-        }
+        String tapTarget = null;
+        if (lower.startsWith("tap ")) tapTarget = command.substring(4).trim();
+        else if (lower.startsWith("click ")) tapTarget = command.substring(6).trim();
+        else if (lower.startsWith("click karo ")) tapTarget = command.substring(11).trim();
+        else if (lower.startsWith("dabao ")) tapTarget = command.substring(6).trim();
+        if (tapTarget != null) return tapText(tapTarget);
+
+        String textValue = null;
+        if (lower.startsWith("type ")) textValue = command.substring(5).trim();
+        else if (lower.startsWith("likho ")) textValue = command.substring(6).trim();
+        else if (lower.startsWith("ye likho ")) textValue = command.substring(9).trim();
+        if (textValue != null) return typeText(textValue);
         return false;
     }
 
