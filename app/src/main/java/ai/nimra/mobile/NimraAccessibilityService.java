@@ -2,7 +2,6 @@ package ai.nimra.mobile;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
-import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -99,12 +98,29 @@ public class NimraAccessibilityService extends AccessibilityService {
         if (lower.equals("scroll up") || lower.equals("upar scroll karo")
                 || lower.equals("upar jao")) return scroll(true);
 
+        String longPressTarget = null;
+        if (lower.startsWith("long press ")) longPressTarget = command.substring(11).trim();
+        else if (lower.startsWith("press and hold ")) longPressTarget = command.substring(15).trim();
+        else if (lower.startsWith("der tak dabao ")) longPressTarget = command.substring(14).trim();
+        if (longPressTarget != null) return longPressText(longPressTarget);
+
         String tapTarget = null;
         if (lower.startsWith("tap ")) tapTarget = command.substring(4).trim();
         else if (lower.startsWith("click ")) tapTarget = command.substring(6).trim();
         else if (lower.startsWith("click karo ")) tapTarget = command.substring(11).trim();
         else if (lower.startsWith("dabao ")) tapTarget = command.substring(6).trim();
         if (tapTarget != null) return tapText(tapTarget);
+
+        if (lower.equals("clear text") || lower.equals("clear field")
+                || lower.equals("text saaf karo") || lower.equals("field saaf karo")
+                || lower.equals("likha hua mita do")) {
+            return setFocusedText("");
+        }
+
+        String replacement = null;
+        if (lower.startsWith("replace text with ")) replacement = command.substring(18).trim();
+        else if (lower.startsWith("text replace karo ")) replacement = command.substring(18).trim();
+        if (replacement != null && !replacement.isEmpty()) return setFocusedText(replacement);
 
         String textValue = null;
         if (lower.startsWith("type ")) textValue = command.substring(5).trim();
@@ -123,8 +139,7 @@ public class NimraAccessibilityService extends AccessibilityService {
             AccessibilityNodeInfo node = match;
             while (node != null) {
                 if (node.isClickable() && node.isEnabled()) {
-                    boolean done = node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                    if (done) return true;
+                    if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true;
                 }
                 node = node.getParent();
             }
@@ -132,14 +147,36 @@ public class NimraAccessibilityService extends AccessibilityService {
         return false;
     }
 
-    private boolean typeText(String value) {
+    private boolean longPressText(String target) {
         AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || value.isEmpty()) return false;
+        if (root == null || target.isEmpty()) return false;
+        List<AccessibilityNodeInfo> matches = root.findAccessibilityNodeInfosByText(target);
+        if (matches == null) return false;
+        for (AccessibilityNodeInfo match : matches) {
+            AccessibilityNodeInfo node = match;
+            while (node != null) {
+                if (node.isLongClickable() && node.isEnabled()) {
+                    if (node.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK)) return true;
+                }
+                node = node.getParent();
+            }
+        }
+        return false;
+    }
+
+    private boolean setFocusedText(String value) {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return false;
         AccessibilityNodeInfo field = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
         if (field == null || !field.isEditable()) return false;
         Bundle args = new Bundle();
         args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value);
         return field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
+    }
+
+    private boolean typeText(String value) {
+        if (value.isEmpty()) return false;
+        return setFocusedText(value);
     }
 
     private boolean scroll(boolean up) {
