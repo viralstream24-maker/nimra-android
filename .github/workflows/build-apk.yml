@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,15 +19,36 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Restore stable Nimra signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nimra-debug-signing-v1
+      - name: Create stable signing key on first build
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          fi
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
       - name: Build installable release APK
         run: gradle --no-daemon assembleRelease
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: nimra-installable-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+      - name: Publish downloadable update
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.3
+          name: Nimra v1.3
+          files: app/build/outputs/apk/release/app-release.apk
+          generate_release_notes: true
+          make_latest: true
