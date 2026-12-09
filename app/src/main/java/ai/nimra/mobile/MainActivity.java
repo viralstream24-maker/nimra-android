@@ -402,6 +402,16 @@ public class MainActivity extends Activity {
     }
 
     private boolean tryOpenInstalledApp(String spokenCommand) {
+        String raw = spokenCommand == null ? "" : spokenCommand.toLowerCase(Locale.ROOT);
+        // Recognize common Urdu voice commands before sending anything to AI chat.
+        if (raw.contains("واٹس ایپ") || raw.contains("واٹسایپ") || raw.contains("واٹس اپ")) {
+            openApp("com.whatsapp", "WhatsApp"); return true;
+        }
+        if (raw.contains("انسٹاگرام")) { openApp("com.instagram.android", "Instagram"); return true; }
+        if (raw.contains("فیس بک")) { openApp("com.facebook.katana", "Facebook"); return true; }
+        if (raw.contains("یوٹیوب")) { openApp("com.google.android.youtube", "YouTube"); return true; }
+        if (raw.contains("ٹک ٹاک") || raw.contains("ٹک ٹک")) { openApp("com.zhiliaoapp.musically", "TikTok"); return true; }
+        if (raw.contains("کروم")) { openApp("com.android.chrome", "Chrome"); return true; }
         String cleaned = Normalizer.normalize(spokenCommand, Normalizer.Form.NFKC)
                 .toLowerCase(Locale.ROOT)
                 .replaceAll("[^\\p{L}\\p{N} ]", " ")
