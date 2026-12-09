@@ -10,8 +10,17 @@ android {
         applicationId = "ai.nimra.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+    }
+
+    buildTypes {
+        getByName("release") {
+            // Signed with the standard debug key for private testing installs.
+            // Replace with a private release keystore before public distribution.
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
     }
 
     compileOptions {
