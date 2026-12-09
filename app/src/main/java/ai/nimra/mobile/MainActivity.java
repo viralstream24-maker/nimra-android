@@ -36,6 +36,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final int SPEECH_REQUEST = 101;
+    private static final int WAKE_PERMISSION_REQUEST = 202;
     private static final String CHAT_URL = "https://api-v2.appdeploy.ai/app/nimra-ai-097657/api/chat";
     private TextView chatLog;
     private EditText messageInput;
@@ -82,6 +83,15 @@ public class MainActivity extends Activity {
             });
             popup.getMenu().add("Open Installed Apps").setOnMenuItemClickListener(item -> {
                 showInstalledApps();
+                return true;
+            });
+            popup.getMenu().add("Start Wake Word (Nimra)").setOnMenuItemClickListener(item -> {
+                startWakeWordFeature();
+                return true;
+            });
+            popup.getMenu().add("Stop Wake Word").setOnMenuItemClickListener(item -> {
+                stopService(new Intent(this, NimraWakeService.class));
+                Toast.makeText(this, "Nimra wake word stopped", Toast.LENGTH_SHORT).show();
                 return true;
             });
             popup.getMenu().add("Enable Mobile Control").setOnMenuItemClickListener(item -> {
@@ -231,6 +241,30 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
         params.topMargin = 6;
         root.addView(button, params);
+    }
+
+    private void startWakeWordFeature() {
+        if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, WAKE_PERMISSION_REQUEST);
+            return;
+        }
+        try {
+            Intent service = new Intent(this, NimraWakeService.class);
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(service);
+            else startService(service);
+            Toast.makeText(this, "Wake word ON — ab “Nimra” bol kar command dein", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            append("Nimra", "Wake word start nahi ho saka. Microphone permission aur settings check karein.");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == WAKE_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) startWakeWordFeature();
+            else append("Nimra", "Wake word ke liye microphone permission zaroori hai.");
+        }
     }
 
     private void listen() {
