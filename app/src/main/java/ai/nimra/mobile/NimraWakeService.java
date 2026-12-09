@@ -48,23 +48,32 @@ public class NimraWakeService extends Service {
         String s = raw == null ? "" : raw.toLowerCase(Locale.ROOT).trim();
         if (!waitingForCommand) {
             if (s.matches(".*\\b(nimra|نمرہ|نمرा)\\b.*")) {
-                waitingForCommand = true;
-                updateNotification("Nimra active — ab apni command boliye");
-                if (commandTimeout != null) handler.removeCallbacks(commandTimeout);
-                commandTimeout = () -> {
-                    waitingForCommand = false;
-                    updateNotification("Wake word active — say “Nimra”");
-                };
-                handler.postDelayed(commandTimeout, 10000);
+                String remainder = s.replaceFirst(".*?\\b(nimra|نمرہ|نمرा)\\b", " ").trim();
+                if (!remainder.isEmpty()) {
+                    launchCommand(remainder);
+                } else {
+                    waitingForCommand = true;
+                    updateNotification("Nimra active — ab apni command boliye");
+                    if (commandTimeout != null) handler.removeCallbacks(commandTimeout);
+                    commandTimeout = () -> {
+                        waitingForCommand = false;
+                        updateNotification("Wake word active — say “Nimra”");
+                    };
+                    handler.postDelayed(commandTimeout, 10000);
+                }
             }
             return;
         }
         if (commandTimeout != null) handler.removeCallbacks(commandTimeout);
         waitingForCommand = false;
-        String command = s.replace("nimra", " ").replace("نمرہ", " ")
-                .replace("please", " ").replace("open", " ").replace("kholo", " ")
-                .replace("khol do", " ").replace("chalao", " ").replace("start", " ")
-                .replace("launch", " ").replace("app", " ").trim();
+        launchCommand(s);
+    }
+
+    private void launchCommand(String rawCommand) {
+        String command = rawCommand.toLowerCase(Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{N} ]", " ")
+                .replaceAll("\\b(nimra|نمرہ|please|open|kholo|khol|do|chalao|start|launch|app)\\b", " ")
+                .replaceAll("\\s+", " ").trim();
         if (!command.isEmpty()) {
             boolean opened = launchMatchingApp(command);
             updateNotification(opened ? "Opening " + command : "App not found: " + command);
