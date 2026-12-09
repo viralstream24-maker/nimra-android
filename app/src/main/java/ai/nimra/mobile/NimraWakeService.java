@@ -70,6 +70,34 @@ public class NimraWakeService extends Service {
     }
 
     private void launchCommand(String rawCommand) {
+        String raw = rawCommand == null ? "" : rawCommand.toLowerCase(Locale.ROOT);
+        String knownPackage = null;
+        String knownName = null;
+        if (raw.contains("واٹس ایپ") || raw.contains("واٹسایپ") || raw.contains("واٹس اپ")) {
+            knownPackage = "com.whatsapp"; knownName = "WhatsApp";
+        } else if (raw.contains("انسٹاگرام")) {
+            knownPackage = "com.instagram.android"; knownName = "Instagram";
+        } else if (raw.contains("فیس بک")) {
+            knownPackage = "com.facebook.katana"; knownName = "Facebook";
+        } else if (raw.contains("یوٹیوب")) {
+            knownPackage = "com.google.android.youtube"; knownName = "YouTube";
+        } else if (raw.contains("ٹک ٹاک") || raw.contains("ٹک ٹک")) {
+            knownPackage = "com.zhiliaoapp.musically"; knownName = "TikTok";
+        } else if (raw.contains("کروم")) {
+            knownPackage = "com.android.chrome"; knownName = "Chrome";
+        }
+        if (knownPackage != null) {
+            Intent knownLaunch = getPackageManager().getLaunchIntentForPackage(knownPackage);
+            if (knownLaunch == null && knownPackage.equals("com.whatsapp"))
+                knownLaunch = getPackageManager().getLaunchIntentForPackage("com.whatsapp.w4b");
+            if (knownLaunch != null) {
+                knownLaunch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(knownLaunch); updateNotification("Opening " + knownName); return; }
+                catch (Exception ignored) { }
+            }
+            updateNotification(knownName + " installed nahi ya open nahi ho saka");
+            return;
+        }
         String command = rawCommand.toLowerCase(Locale.ROOT)
                 .replaceAll("[^\\p{L}\\p{N} ]", " ")
                 .replaceAll("\\b(nimra|نمرہ|please|open|kholo|khol|do|chalao|start|launch|app)\\b", " ")
