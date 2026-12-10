@@ -1,31 +1,22 @@
-# Nimra Desktop v0.1.0 — Windows build
+# Nimra Desktop v0.2.0 — Windows build
 
-## What works in this starter
-- React/Tauri desktop window
-- Launches only the four approved Windows apps: Notepad, Calculator, Paint, File Explorer
-- Opens the existing Nimra web dashboard in the default browser
-- No arbitrary command execution and no background computer control
+## New in v0.2.0
+- Voice input using SpeechRecognition where the Windows WebView supports it.
+- Voice replies using installed Windows/WebView speech synthesis voices.
+- Language selector: English (Pakistan), Urdu, English (US).
+- Typed command fallback.
+- Supported commands: Notepad, Calculator, Paint, File Explorer, Nimra dashboard.
+- Commands remain allowlisted; arbitrary terminal commands are never executed.
 
 ## Build on Windows 10/11
-1. Install Node.js LTS.
-2. Install Rust using rustup.
-3. Install Microsoft C++ Build Tools with the Desktop development with C++ workload.
-4. Ensure Microsoft Edge WebView2 Runtime is installed (usually already present on Windows 10/11).
-5. Extract/clone this folder and open PowerShell inside `nimra-windows`.
-6. Run:
+Install Node.js LTS, Rust via rustup, Microsoft C++ Build Tools (Desktop development with C++), and WebView2 Runtime. Open PowerShell in this folder and run:
+`npm install`
+`npm run tauri build`
 
-```powershell
-npm install
-npm run tauri build
-```
+Installer output: `src-tauri/target/release/bundle/`.
 
-The installer is generated under `src-tauri/target/release/bundle/` (NSIS and/or MSI).
+## Voice support
+Speech recognition depends on WebView2 support and Windows microphone permissions. If unavailable, use the command text box. Speech synthesis depends on installed Windows voices; Urdu availability varies.
 
-## Development preview
-```powershell
-npm install
-npm run tauri dev
-```
-
-## Important
-This is source code, not a prebuilt EXE. It must be built on a Windows computer. Voice, free-form commands, screen reading, file operations and mouse/keyboard automation are not implemented in v0.1.0.
+## Not implemented
+Cloud AI chat, wake word, always-on listening, ElevenLabs integration, screen understanding, general mouse/keyboard automation, and file modification.
