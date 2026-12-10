@@ -16,7 +16,7 @@ This folder is the separate Windows desktop track for Nimra. The Android project
 - Do not claim an action succeeded unless the operating system confirms it.
 
 ## Build overview
-The starter project is provided separately as **Nimra Desktop Starter v0.1**. Extract it on a Windows PC, install Node.js LTS, Rust, and the Visual Studio C++ build tools, then follow the included README and run `npm run tauri build` to produce a Windows installer.
+The complete starter source is in this `nimra-windows` folder. On a Windows PC, install Node.js LTS, Rust, and the Visual Studio C++ build tools, then follow `README-BUILD.md` and run `npm run tauri build` to produce a Windows installer.
 
 ## Roadmap
 1. Desktop shell + safe app launcher
