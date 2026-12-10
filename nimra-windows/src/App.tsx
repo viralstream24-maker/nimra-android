@@ -1,52 +1,26 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-
-const dashboardUrl = "https://nimra-ai-097657.v2.appdeploy.ai/";
-const apps = [
-  { id: "notepad", name: "Notepad", icon: "📝", detail: "Text editor" },
-  { id: "calculator", name: "Calculator", icon: "🧮", detail: "Quick calculations" },
-  { id: "paint", name: "Paint", icon: "🎨", detail: "Drawing app" },
-  { id: "explorer", name: "File Explorer", icon: "📁", detail: "Browse your files" }
-];
-
-export default function App() {
-  const [status, setStatus] = useState("Nimra ready. Choose an action.");
-  const [busy, setBusy] = useState(false);
-
-  async function launch(id: string) {
-    setBusy(true);
-    setStatus("Opening " + id + "...");
-    try {
-      const message = await invoke<string>("open_app", { app: id });
-      setStatus(message);
-    } catch (error) {
-      setStatus("Could not open app: " + String(error));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return <main className="shell">
-    <header className="topbar">
-      <div className="brand"><div className="orb">N</div><div><strong>NIMRA</strong><small>DESKTOP ASSISTANT</small></div></div>
-      <span className="online"><i /> Desktop mode</span>
-    </header>
-    <section className="hero">
-      <p className="eyebrow">YOUR PERSONAL AI ASSISTANT</p>
-      <h1>Assalam-o-Alaikum!</h1>
-      <p className="sub">Main Nimra hoon. Aapka computer assistant.</p>
-      <div className="status"><span className="pulse" />{status}</div>
-    </section>
-    <section className="section">
-      <div className="section-head"><div><p className="eyebrow">QUICK ACTIONS</p><h2>Computer apps</h2></div><span className="muted">Safe launch list</span></div>
-      <div className="apps">{apps.map(app => <button className="app" key={app.id} disabled={busy} onClick={() => launch(app.id)}>
-        <span className="app-icon">{app.icon}</span><span className="app-name">{app.name}</span><span className="app-detail">{app.detail}</span>
-      </button>)}</div>
-    </section>
-    <section className="dashboard">
-      <div><p className="eyebrow">WEB DASHBOARD</p><h2>Continue with Nimra AI</h2><p className="muted">Open your existing Nimra web dashboard in your browser.</p></div>
-      <button className="primary" onClick={() => window.open(dashboardUrl, "_blank", "noopener,noreferrer")}>Open dashboard ↗</button>
-    </section>
-    <footer>Version 0.1.0 · Local desktop starter · Sensitive actions are not enabled</footer>
-  </main>;
+const dashboardUrl="https://nimra-ai-097657.v2.appdeploy.ai/";
+const apps=[{id:"notepad",name:"Notepad",icon:"📝",detail:"Text editor"},{id:"calculator",name:"Calculator",icon:"🧮",detail:"Quick calculations"},{id:"paint",name:"Paint",icon:"🎨",detail:"Drawing app"},{id:"explorer",name:"File Explorer",icon:"📁",detail:"Browse your files"}];
+type RecResult={ [index:number]:{transcript:string} };
+type RecEvent={results:RecResult[]};
+type Rec={lang:string;interimResults:boolean;onresult:((e:RecEvent)=>void)|null;onerror:((e:{error:string})=>void)|null;onend:(()=>void)|null;start:()=>void};
+type Win=Window&{SpeechRecognition?:new()=>Rec;webkitSpeechRecognition?:new()=>Rec};
+export default function App(){
+ const [status,setStatus]=useState("Nimra ready. Aap bol kar ya type kar ke command de sakte hain.");
+ const [command,setCommand]=useState(""); const [busy,setBusy]=useState(false); const [listening,setListening]=useState(false); const [language,setLanguage]=useState("en-PK"); const [lastHeard,setLastHeard]=useState("");
+ function speak(message:string){if(!("speechSynthesis"in window)){setStatus(message+" (Voice output unavailable.)");return;} window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(message);u.lang=language;u.rate=.95;window.speechSynthesis.speak(u);}
+ async function launch(id:string){setBusy(true);setStatus("Opening "+id+"...");try{const m=await invoke<string>("open_app",{app:id});setStatus(m);speak(m);}catch(e){const m="App open nahi ho saki: "+String(e);setStatus(m);speak(m);}finally{setBusy(false);}}
+ async function runCommand(raw:string){const t=raw.trim().toLowerCase();if(!t)return;setLastHeard(raw);setCommand(raw);
+ if(/notepad|نوٹ ?پیڈ/i.test(t))return launch("notepad");if(/calculator|calc|کیلکولیٹر/i.test(t))return launch("calculator");if(/paint|پینٹ/i.test(t))return launch("paint");if(/file explorer|explorer|files|فائل/i.test(t))return launch("explorer");
+ if(/dashboard|website|web site|ڈیش بورڈ/i.test(t)){const m="Nimra dashboard browser mein kholne ki koshish kar rahi hoon.";setStatus(m);speak(m);window.open(dashboardUrl,"_blank","noopener,noreferrer");return;}
+ const m="Abhi main Notepad, Calculator, Paint, File Explorer aur Nimra dashboard ke commands samajh sakti hoon. AI chat connection agle update mein add hoga.";setStatus(m);speak(m);}
+ function startListening(){const w=window as Win;const R=w.SpeechRecognition||w.webkitSpeechRecognition;if(!R){setStatus("Is Windows WebView mein speech recognition support nahi mila. Neeche command type karein.");return;}const r=new R();r.lang=language;r.interimResults=false;r.onresult=e=>{const t=e.results[0]?.[0]?.transcript||"";setListening(false);if(t)void runCommand(t);};r.onerror=e=>{setListening(false);setStatus("Microphone error: "+e.error+". Windows microphone permission check karein.");};r.onend=()=>setListening(false);try{setListening(true);setStatus("Sun rahi hoon... Ab apni command boliye.");r.start();}catch(e){setListening(false);setStatus("Microphone start nahi hua: "+String(e));}}
+ return <main className="shell"><header className="topbar"><div className="brand"><div className="orb">N</div><div><strong>NIMRA</strong><small>DESKTOP ASSISTANT</small></div></div><span className="online"><i/> Desktop mode</span></header>
+ <section className="hero"><p className="eyebrow">YOUR PERSONAL AI ASSISTANT</p><h1>Assalam-o-Alaikum!</h1><p className="sub">Main Nimra hoon. Aapka computer assistant.</p><div className="status"><span className="pulse"/>{status}</div>
+ <div className="voice-panel"><div className="voice-controls"><select aria-label="Voice language" value={language} onChange={e=>setLanguage(e.target.value)}><option value="en-PK">English (Pakistan)</option><option value="ur-PK">Urdu</option><option value="en-US">English (US)</option></select><button className={listening?"mic listening":"mic"} onClick={startListening} disabled={listening||busy}>{listening?"🎙 Listening...":"🎤 Speak to Nimra"}</button></div>
+ <form className="command-form" onSubmit={e=>{e.preventDefault();void runCommand(command);}}><input value={command} onChange={e=>setCommand(e.target.value)} placeholder="Try: Open Notepad / Calculator..." aria-label="Command"/><button className="primary" type="submit" disabled={busy||!command.trim()}>Run</button></form>
+ {lastHeard&&<p className="heard">Last command: {lastHeard}</p>}<p className="voice-note">Voice recognition WebView support aur Windows microphone permission par depend karti hai.</p></div></section>
+ <section className="section"><div className="section-head"><div><p className="eyebrow">QUICK ACTIONS</p><h2>Computer apps</h2></div><span className="muted">Approved launch list</span></div><div className="apps">{apps.map(a=><button className="app" key={a.id} disabled={busy} onClick={()=>launch(a.id)}><span className="app-icon">{a.icon}</span><span className="app-name">{a.name}</span><span className="app-detail">{a.detail}</span></button>)}</div></section>
+ <section className="dashboard"><div><p className="eyebrow">WEB DASHBOARD</p><h2>Continue with Nimra AI</h2><p className="muted">Open your existing Nimra web dashboard in your browser.</p></div><button className="primary" onClick={()=>window.open(dashboardUrl,"_blank","noopener,noreferrer")}>Open dashboard ↗</button></section><footer>Version 0.2.0 · Voice input where supported · Safe app launch only</footer></main>;
 }
